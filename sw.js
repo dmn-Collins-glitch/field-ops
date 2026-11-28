@@ -1,6 +1,6 @@
 // Field Ops offline layer. Network first (so updates arrive when online),
 // cached copy when offline. Bump VERSION to force-refresh the cache.
-const VERSION = 'fieldops-p1.6-1';
+const VERSION = 'fieldops-p1.7-1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
