@@ -702,7 +702,7 @@ async function buildShiftFile(){
 }
 function shift(){
   const s=show(`<div class="xcalm"><h2>Shift’s over</h2><p class="xh" id="xCount">Getting your visits together…</p></div>
-  <button class="xb huge" id="xSend" disabled>Send to the group chat<small id="xSendSub">One file with every visit on this phone</small></button>
+  ${lastWorkday()?'<div class="xok">Last workday of the week. This file holds every visit on this phone, so if a night got missed, this catches it up.</div>':''}<button class="xb huge" id="xSend" disabled>Save to Files<small id="xSendSub">Tap “Save to Files”, pick On My iPhone, then Save</small></button>
   <div id="xSendMsg"></div><button class="xb quiet" id="xHome">Back</button>`);
   q(s,'#xHome').onclick=()=>home(true);
   const msg=(cls,html)=>{q(s,'#xSendMsg').innerHTML=`<div class="${cls}">${html}</div>`;};
@@ -710,13 +710,13 @@ function shift(){
   guard(async()=>{const b=await buildShiftFile();shareFile=b.file;if(shareUrl)URL.revokeObjectURL(shareUrl);shareUrl=URL.createObjectURL(b.file);
     const today=todays().length;q(s,'#xCount').textContent=b.count+' visit'+(b.count===1?'':'s')+' on this phone'+(today!==b.count?' · '+today+' from tonight':'');q(s,'#xSend').disabled=false;}).then(()=>{if(!shareFile)msg('xalert','Couldn’t build the file: '+esc($('archiveStatus').textContent||$('saveStatus').textContent));});
   const sent=how=>{try{localStorage.setItem(SKEY,JSON.stringify({at:now(),how,file:shareFile.name}));}catch(e){}
-    q(s,'#xSend').innerHTML='Sent ✓<small>We appreciate it, big dog.</small>';q(s,'#xSend').style.background='#2E7D5B';q(s,'#xSend').style.borderColor='#2E7D5B';
-    msg('xok','Keep this phone as is until someone says “got it 👍”. Don’t clear anything.');};
+    q(s,'#xSend').innerHTML='Done ✓<small>We appreciate it, big dog.</small>';q(s,'#xSend').style.background='#2E7D5B';q(s,'#xSend').style.borderColor='#2E7D5B';
+    msg('xok','Saved in Files? Then you’re done. Damon collects the files at the end of the week. Don’t clear anything on this phone.');};
   q(s,'#xSend').onclick=()=>{if(!shareFile)return;
     const canShare=!!(navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files:[shareFile]});}catch(e){return false;}})());
-    if(canShare){navigator.share({files:[shareFile],title:'End of shift'}).then(()=>sent('share')).catch(e=>{if(e&&e.name==='AbortError')return;download();});}else download();};
+    if(canShare){navigator.share({files:[shareFile]}).then(()=>sent('share')).catch(e=>{if(e&&e.name==='AbortError')return;download();});}else download();};
   function download(){const a=document.createElement('a');a.href=shareUrl;a.download=shareFile.name;document.body.appendChild(a);a.click();a.remove();
-    sent('download');msg('xok','The file is in <b>Files › Downloads</b> as <b>'+esc(shareFile.name)+'</b>. Hold it, tap Share, pick the group chat. Keep it on the phone till someone says “got it 👍”.');}
+    sent('download');msg('xok','The file is in <b>Files › Downloads</b> as <b>'+esc(shareFile.name)+'</b>. Leave it there; Damon collects the files at the end of the week. Don’t clear anything on this phone.');}
 }
 
 // --- Setup, Detailed (leads) and the way back ---
